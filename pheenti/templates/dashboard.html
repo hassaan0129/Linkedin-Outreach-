@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}PHEENTI{% endblock %}
+{% block body %}
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">PHEENTI</div>
+
+    <div class="nav-section-label">Plan</div>
+    <button class="nav-item active" data-page="week">
+      <i class="ti ti-calendar-week" aria-hidden="true"></i>
+      This week
+    </button>
+    <button class="nav-item" data-page="habits">
+      <i class="ti ti-flame" aria-hidden="true"></i>
+      Habits
+      <span class="nav-badge" id="streak-badge">—</span>
+    </button>
+    <button class="nav-item" data-page="rules">
+      <i class="ti ti-shield-check" aria-hidden="true"></i>
+      Rules
+    </button>
+
+    <div class="nav-section-label">Outreach</div>
+    <button class="nav-item" data-page="prospects">
+      <i class="ti ti-users" aria-hidden="true"></i>
+      Prospects
+      <span class="nav-badge" id="prospect-badge">—</span>
+    </button>
+    <button class="nav-item" data-page="content">
+      <i class="ti ti-pencil" aria-hidden="true"></i>
+      Content bank
+    </button>
+
+    <div class="sidebar-bottom">
+      <div class="user-row">
+        <div class="user-avatar">{{ current_user.username[0].upper() }}</div>
+        <div class="user-info">
+          <span class="user-name">{{ current_user.username }}</span>
+          <a href="{{ url_for('auth.logout') }}" class="logout-link">Log out</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- WEEK PAGE -->
+    <div class="page active" id="page-week">
+      <div class="page-header">
+        <div class="page-title" id="week-title">This week</div>
+        <div class="page-sub" id="week-sub">Loading...</div>
+      </div>
+      <div class="metrics-row" id="week-metrics"></div>
+      <div class="section-header" style="margin-top:0">
+        <span class="section-title">Daily tasks</span>
+      </div>
+      <div class="day-tabs" id="day-tabs"></div>
+      <div class="task-list" id="task-list"></div>
+      <button class="add-task-row" onclick="toggleAddForm()">
+        <i class="ti ti-plus" aria-hidden="true" style="font-size:15px"></i>
+        Add task
+      </button>
+      <div class="add-task-form" id="add-task-form">
+        <input type="text" placeholder="Task name..." id="new-task-label"/>
+        <select id="new-task-type">
+          <option value="habit">Habit</option>
+          <option value="post">Post</option>
+          <option value="connect">Connect</option>
+          <option value="dm">DM</option>
+          <option value="upwork">Upwork</option>
+        </select>
+        <button class="btn-primary" onclick="addTask()">Add</button>
+        <button class="btn-ghost" onclick="toggleAddForm()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- HABITS PAGE -->
+    <div class="page" id="page-habits">
+      <div class="page-header">
+        <div class="page-title">Habit streaks</div>
+        <div class="page-sub">Jun 15 – Aug 14 · 60 days</div>
+      </div>
+      <div class="habit-list" id="habit-list"></div>
+    </div>
+
+    <!-- RULES PAGE -->
+    <div class="page" id="page-rules">
+      <div class="page-header">
+        <div class="page-title">Summer rules</div>
+        <div class="page-sub">Non-negotiables for the 60 days</div>
+      </div>
+      <div class="rules-grid" id="rules-grid">
+        <div class="rule-card rule-break">
+          <div class="rule-section-label">Break</div>
+          <div class="rule-item"><i class="ti ti-device-mobile-off" aria-hidden="true"></i><div><div class="rule-name">No phone before/after sleep</div><div class="rule-desc">First and last 30 min are screen-free</div></div></div>
+          <div class="rule-item"><i class="ti ti-eye-off" aria-hidden="true"></i><div><div class="rule-name">No porn</div><div class="rule-desc">Full 60 days</div></div></div>
+          <div class="rule-item"><i class="ti ti-hand-stop" aria-hidden="true"></i><div><div class="rule-name">No masturbation</div><div class="rule-desc">Full 60 days</div></div></div>
+          <div class="rule-item"><i class="ti ti-candy-off" aria-hidden="true"></i><div><div class="rule-name">No sugar</div><div class="rule-desc">Clean diet throughout</div></div></div>
+        </div>
+        <div class="rule-card rule-build">
+          <div class="rule-section-label">Build</div>
+          <div class="rule-item"><i class="ti ti-barbell" aria-hidden="true"></i><div><div class="rule-name">Gym — every day</div><div class="rule-desc">Muscle gain, weight up</div></div></div>
+          <div class="rule-item"><i class="ti ti-book" aria-hidden="true"></i><div><div class="rule-name">Read 20 pages daily</div><div class="rule-desc">5 books minimum by Aug 14</div></div></div>
+          <div class="rule-item"><i class="ti ti-brand-github" aria-hidden="true"></i><div><div class="rule-name">GitHub — every box green</div><div class="rule-desc">3 shipped DS/AI projects</div></div></div>
+          <div class="rule-item"><i class="ti ti-language" aria-hidden="true"></i><div><div class="rule-name">German — A1 by Aug 14</div><div class="rule-desc">Nicos Weg episodes 1–26</div></div></div>
+          <div class="rule-item"><i class="ti ti-brand-linkedin" aria-hidden="true"></i><div><div class="rule-name">LinkedIn — 2 posts/week</div><div class="rule-desc">~18 posts, real narrative</div></div></div>
+          <div class="rule-item"><i class="ti ti-coin" aria-hidden="true"></i><div><div class="rule-name">Freelancing — close clients</div><div class="rule-desc">Video editing B2B/DTC</div></div></div>
+        </div>
+      </div>
+      <div class="rule-books">
+        <div class="section-title" style="margin-bottom:14px">Reading list</div>
+        <div class="book-list">
+          <div class="book-item"><i class="ti ti-circle-check" aria-hidden="true" style="color:#1D9E75"></i><div><div class="book-title">Ego Is The Enemy</div><div class="book-meta">Ryan Holiday · Week 1</div></div></div>
+          <div class="book-item"><i class="ti ti-circle-check" aria-hidden="true" style="color:#1D9E75"></i><div><div class="book-title">Atomic Habits</div><div class="book-meta">James Clear · Week 2</div></div></div>
+          <div class="book-item"><i class="ti ti-circle" aria-hidden="true" style="color:var(--text3)"></i><div><div class="book-title">Psychology of Money</div><div class="book-meta">Morgan Housel · Weeks 3–4</div></div></div>
+          <div class="book-item"><i class="ti ti-circle" aria-hidden="true" style="color:var(--text3)"></i><div><div class="book-title">Emotional Intelligence</div><div class="book-meta">Daniel Goleman · pick your week</div></div></div>
+          <div class="book-item"><i class="ti ti-circle" aria-hidden="true" style="color:var(--text3)"></i><div><div class="book-title">Seerat-un-Nabi</div><div class="book-meta">Weeks 6–9 and beyond</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROSPECTS PAGE -->
+    <div class="page" id="page-prospects">
+      <div class="page-header">
+        <div class="page-title">Prospect pipeline</div>
+        <div class="page-sub" id="prospect-sub">Loading...</div>
+      </div>
+      <div class="add-form-card">
+        <div class="section-title" style="margin-bottom:14px">Add prospect</div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Name</label><input class="form-input" type="text" id="p-name" placeholder="Full name"/></div>
+          <div class="form-group"><label class="form-label">Role / company</label><input class="form-input" type="text" id="p-role" placeholder="Founder @ BrandX"/></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-input" id="p-status">
+              <option value="new">Found</option>
+              <option value="connected">Connected</option>
+              <option value="engaged">Engaged</option>
+              <option value="dmd">DM sent</option>
+              <option value="replied">Replied</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Niche / ad type</label><input class="form-input" type="text" id="p-niche" placeholder="DTC skincare UGC ads"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Note</label><textarea class="form-input" id="p-note" placeholder="Angle you'll use, what you noticed in their content..."></textarea></div>
+        <div class="form-actions">
+          <button class="btn-ghost" onclick="clearProspectForm()">Clear</button>
+          <button class="btn-primary" onclick="addProspect()">Add prospect</button>
+        </div>
+      </div>
+      <div class="pipeline-filter" id="pipeline-filter">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="new">Found</button>
+        <button class="filter-chip" data-filter="connected">Connected</button>
+        <button class="filter-chip" data-filter="engaged">Engaged</button>
+        <button class="filter-chip" data-filter="dmd">DM sent</button>
+        <button class="filter-chip" data-filter="replied">Replied</button>
+      </div>
+      <div class="prospect-list" id="prospect-list"></div>
+    </div>
+
+    <!-- CONTENT PAGE -->
+    <div class="page" id="page-content">
+      <div class="page-header">
+        <div class="page-title">Content bank</div>
+        <div class="page-sub" id="content-sub">Loading...</div>
+      </div>
+      <div class="section-header" style="margin-top:0">
+        <span class="section-title">Post ideas</span>
+      </div>
+      <div class="content-grid" id="content-grid"></div>
+      <div class="add-idea-card">
+        <div class="section-title">Add idea</div>
+        <div class="add-idea-row">
+          <input class="form-input" type="text" id="new-idea" placeholder="Post idea..."/>
+          <select class="form-input" id="idea-type">
+            <option>Story</option><option>Tip</option><option>Case study</option><option>Hook</option><option>Social proof</option>
+          </select>
+          <button class="btn-primary" onclick="addIdea()">Add</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <nav class="mobile-nav" aria-label="Main navigation">
+    <button class="mobile-nav-item active" data-page="week"><i class="ti ti-calendar-week" aria-hidden="true"></i>Week</button>
+    <button class="mobile-nav-item" data-page="habits"><i class="ti ti-flame" aria-hidden="true"></i>Habits</button>
+    <button class="mobile-nav-item" data-page="rules"><i class="ti ti-shield-check" aria-hidden="true"></i>Rules</button>
+    <button class="mobile-nav-item" data-page="prospects"><i class="ti ti-users" aria-hidden="true"></i>Prospects</button>
+    <button class="mobile-nav-item" data-page="content"><i class="ti ti-pencil" aria-hidden="true"></i>Content</button>
+  </nav>
+
+</div>
+
+<script>
+  window.WEEK_START   = "{{ week_start }}";
+  window.WEEK_LABEL   = "{{ week_label }}";
+  window.SUMMER_START = "{{ summer_start }}";
+  window.SUMMER_END   = "{{ summer_end }}";
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

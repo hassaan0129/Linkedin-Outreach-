@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Register — PHEENTI{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1 class="auth-logo">PHEENTI</h1>
+    <p class="auth-sub">Create your account.</p>
+    {% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="form-group-auth">
+        <label class="form-label-auth">Username</label>
+        <input class="form-input-auth" type="text" name="username" autocomplete="username" autofocus required/>
+      </div>
+      <div class="form-group-auth">
+        <label class="form-label-auth">Password</label>
+        <input class="form-input-auth" type="password" name="password" autocomplete="new-password" required/>
+      </div>
+      <button class="btn-primary-full" type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already have one? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}
